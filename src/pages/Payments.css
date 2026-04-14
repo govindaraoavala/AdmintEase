@@ -1,0 +1,77 @@
+.payments-page { animation: fadeIn 0.3s ease; }
+
+.pay-metrics { margin-bottom: 20px; }
+
+.pay-metric-icon {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* Filters */
+.pay-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.pay-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pay-filter-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.pay-date-input {
+  width: 140px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.pay-select {
+  width: auto;
+  min-width: 130px;
+  padding: 8px 32px 8px 10px;
+  font-size: 13px;
+}
+
+/* Method Badges */
+.method-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.method-upi     { background: #eff6ff; color: #1d4ed8; }
+.method-card    { background: #f5f3ff; color: #6d28d9; }
+.method-net     { background: #fff7ed; color: #c2410c; }
+
+/* Status Badges */
+.pay-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pay-success  { background: #f0fdf4; color: #15803d; }
+.pay-pending  { background: #fff7ed; color: #c2410c; }
+.pay-refunded { background: #fef2f2; color: #991b1b; }
+.pay-failed   { background: #fef2f2; color: #991b1b; }

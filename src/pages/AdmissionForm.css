@@ -1,0 +1,335 @@
+.form-outer {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0fdf4 0%, #e1f5ee 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.phone-frame {
+  width: 375px;
+  min-height: 750px;
+  background: var(--white);
+  border-radius: 32px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 8px solid #1a1a1a;
+  position: relative;
+}
+
+/* School header */
+.mobile-school-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.mobile-school-logo {
+  width: 38px;
+  height: 38px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.mobile-school-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mobile-school-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Progress */
+.mobile-progress-wrap {
+  padding: 12px 18px 4px;
+}
+
+.mobile-progress-bar {
+  height: 5px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.mobile-progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.mobile-progress-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Step Dots */
+.mobile-steps-indicator {
+  display: flex;
+  gap: 6px;
+  padding: 8px 18px 12px;
+}
+
+.mobile-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: var(--transition);
+  flex: 1;
+  border-radius: 4px;
+}
+
+.mobile-step-dot.active { background: var(--primary); }
+.mobile-step-dot.done   { background: var(--primary); opacity: 0.4; }
+
+/* Form Content */
+.mobile-form-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 18px 0;
+}
+
+.mobile-step { animation: fadeIn 0.3s ease; }
+
+.mobile-step-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-step-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  margin-top: -6px;
+}
+
+.mobile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.mobile-fields .form-input,
+.mobile-fields .form-select {
+  padding: 11px 12px;
+  font-size: 14px;
+}
+
+/* Radio */
+.radio-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.radio-option input[type="radio"] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+}
+
+.radio-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Parent Section */
+.parent-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+  padding: 4px 0 2px;
+}
+
+/* First time checkbox */
+.first-time-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background: var(--secondary);
+  border-radius: 8px;
+}
+
+.first-time-note input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.first-time-label {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Document Upload */
+.doc-upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.doc-upload-card {
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.doc-upload-card.uploaded {
+  border-color: var(--primary);
+  border-style: solid;
+  background: var(--secondary);
+}
+
+.doc-icon { font-size: 22px; }
+
+.doc-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.doc-uploaded-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.doc-check { color: var(--primary); }
+
+.doc-filename {
+  font-size: 10px;
+  color: var(--primary);
+  word-break: break-all;
+  text-align: center;
+}
+
+.doc-upload-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.doc-upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.doc-upload-btn:hover { background: var(--primary-dark); }
+
+.doc-camera-btn {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* Navigation */
+.mobile-nav-bar {
+  display: flex;
+  gap: 10px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--border);
+  background: white;
+}
+
+.mobile-nav-btn {
+  flex: 1;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.mobile-nav-btn.back {
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+  flex: 0.6;
+}
+.mobile-nav-btn.back:disabled { opacity: 0.4; cursor: not-allowed; }
+.mobile-nav-btn.back:not(:disabled):hover { background: var(--border); }
+
+.mobile-nav-btn.next,
+.mobile-nav-btn.submit {
+  background: var(--primary);
+  color: white;
+}
+
+.mobile-nav-btn.next:hover,
+.mobile-nav-btn.submit:hover {
+  background: var(--primary-dark);
+}
+
+@media (max-width: 420px) {
+  .phone-frame { width: 100%; border-radius: 0; border: none; }
+}
