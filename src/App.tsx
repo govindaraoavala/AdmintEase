@@ -1,6 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import DashboardLayout from './components/DashboardLayout';
+import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
 import CreateCampaign from './pages/CreateCampaign';
@@ -10,18 +14,34 @@ import WhatsAppPreview from './pages/WhatsAppPreview';
 import Payments from './pages/Payments';
 import StubPage from './pages/StubPage';
 
+// Listens for the 'auth:logout' event dispatched by the axios interceptor and
+// navigates via React Router so app state is not lost by a hard location change.
+function AuthLogoutListener() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const handler = () => navigate('/login', { replace: true });
+    window.addEventListener('auth:logout', handler);
+    return () => window.removeEventListener('auth:logout', handler);
+  }, [navigate]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ErrorBoundary>
+      <AuthLogoutListener />
       <Routes>
         {/* Public / Standalone routes */}
-        <Route path="/"      element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/"       element={<Navigate to="/login" replace />} />
+        <Route path="/login"  element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         <Route path="/admission-form" element={<AdmissionForm />} />
         <Route path="/book-appointment" element={<AppointmentBooking />} />
         <Route path="/whatsapp-preview" element={<WhatsAppPreview />} />
 
-        {/* Dashboard layout routes */}
+        {/* Dashboard layout routes — protected: redirect to /login if no token */}
+        <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard"  element={<Dashboard />} />
           <Route path="/leads"      element={<Leads />} />
@@ -53,10 +73,12 @@ export default function App() {
             />
           } />
         </Route>
+        </Route>
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

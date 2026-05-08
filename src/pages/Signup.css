@@ -1,0 +1,231 @@
+.signup-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---- Brand Panel ---- */
+.signup-brand {
+  flex: 0 0 42%;
+  background: linear-gradient(160deg, #1D9E75 0%, #167a5c 60%, #0f5a43 100%);
+  padding: 48px 44px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.signup-brand-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 10% 80%, rgba(255,255,255,0.05) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.signup-brand-content {
+  position: relative;
+  z-index: 1;
+}
+
+.signup-brand-logo {
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+}
+
+.signup-brand-name {
+  font-size: 30px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.8px;
+  margin-bottom: 6px;
+}
+
+.signup-brand-tagline {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.signup-brand-subtitle {
+  font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.6;
+  max-width: 320px;
+  margin-bottom: 32px;
+}
+
+.signup-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.signup-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.88);
+  line-height: 1.45;
+}
+
+.signup-benefit-icon {
+  color: rgba(255,255,255,0.9);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.signup-brand-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(0,0,0,0.18);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-top: auto;
+}
+
+.signup-badge-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.signup-badge-quote {
+  font-size: 13px;
+  color: rgba(255,255,255,0.9);
+  font-style: italic;
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+
+.signup-badge-author {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 500;
+}
+
+/* ---- Form Panel ---- */
+.signup-form-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  background: var(--white);
+  overflow-y: auto;
+}
+
+.signup-form-container {
+  width: 100%;
+  max-width: 560px;
+}
+
+.signup-form-header {
+  margin-bottom: 24px;
+}
+
+.signup-form-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+
+.signup-form-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.signup-error-alert {
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #dc2626;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signup-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.signup-submit-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.signup-submit-btn.loading {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.signup-signin-prompt {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.signup-terms {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #9CA3AF;
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .signup-brand {
+    flex: 0 0 340px;
+    padding: 36px 28px;
+  }
+}
+
+@media (max-width: 680px) {
+  .signup-page { flex-direction: column; }
+  .signup-brand {
+    flex: none;
+    padding: 32px 24px;
+  }
+  .signup-benefits { display: none; }
+  .signup-brand-badge { display: none; }
+  .signup-form-panel { padding: 32px 20px; }
+  .signup-row { grid-template-columns: 1fr; }
+}

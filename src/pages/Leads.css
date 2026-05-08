@@ -20,7 +20,7 @@
   gap: 12px;
   padding: 14px 16px;
   margin-bottom: 16px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .leads-search-wrap {
@@ -60,7 +60,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-icon {

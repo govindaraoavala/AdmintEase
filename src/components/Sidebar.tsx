@@ -5,18 +5,22 @@ import {
 } from 'lucide-react';
 import './Sidebar.css';
 
+import { api } from '../services/api';
+
 const navItems = [
-  { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { path: '/leads',     icon: Users,           label: 'Leads' },
-  { path: '/campaigns', icon: Megaphone,        label: 'Campaigns' },
-  { path: '/forms',     icon: FileText,         label: 'Forms' },
-  { path: '/appointments', icon: CalendarCheck, label: 'Appointments' },
-  { path: '/payments',  icon: CreditCard,       label: 'Payments' },
-  { path: '/settings',  icon: Settings,         label: 'Settings' },
+  { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['SCHOOL_ADMIN', 'ADMIN', 'COUNSELOR'] },
+  { path: '/leads',     icon: Users,           label: 'Leads',     roles: ['SCHOOL_ADMIN', 'ADMIN', 'COUNSELOR'] },
+  { path: '/campaigns', icon: Megaphone,        label: 'Campaigns', roles: ['SCHOOL_ADMIN', 'ADMIN'] },
+  { path: '/forms',     icon: FileText,         label: 'Forms',     roles: ['SCHOOL_ADMIN', 'ADMIN'] },
+  { path: '/appointments', icon: CalendarCheck, label: 'Appointments', roles: ['SCHOOL_ADMIN', 'ADMIN', 'COUNSELOR'] },
+  { path: '/payments',  icon: CreditCard,       label: 'Payments',  roles: ['SCHOOL_ADMIN', 'ADMIN'] },
+  { path: '/settings',  icon: Settings,         label: 'Settings',  roles: ['SCHOOL_ADMIN', 'ADMIN'] },
 ];
 
 export default function Sidebar() {
   const location = useLocation();
+  const role = api.getRole();
+  const filteredNav = navItems.filter(item => item.roles.includes(role));
 
   return (
     <aside className="sidebar">
@@ -31,7 +35,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="sidebar-nav">
-        {navItems.map(({ path, icon: Icon, label }) => (
+        {filteredNav.map(({ path, icon: Icon, label }) => (
           <NavLink
             key={path}
             to={path}

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ChevronRight, ChevronLeft, CheckCircle, SmartphoneIcon } from 'lucide-react';
+import axios from 'axios';
+import { api } from '../services/api';
 import './CreateCampaign.css';
 
 const VARIABLES = ['{{parent_name}}', '{{school_name}}', '{{form_link}}'];
@@ -19,12 +21,76 @@ export default function CreateCampaign() {
   const [schedDate, setSchedDate] = useState('');
   const [schedTime, setSchedTime] = useState('');
 
+  // Validation
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [globalErrorMsg, setGlobalErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
   const addPincode = (code: string) => {
     if (!pincodes.includes(code)) setPincodes(p => [...p, code]);
   };
   const removePincode = (code: string) => setPincodes(p => p.filter(x => x !== code));
 
-  const insertVar = (v: string) => setMessage(m => m + ' ' + v);
+  const insertVar = (v: string) => {
+    setErrors(prev => ({ ...prev, message: '' }));
+    setMessage(m => m + ' ' + v);
+  };
+
+  const validateStep = (currentStep: number): boolean => {
+    const newErrors: Record<string, string> = {};
+    setGlobalErrorMsg('');
+
+    if (currentStep === 0) {
+      if (!name.trim()) newErrors.name = 'Campaign Name is required';
+    } else if (currentStep === 1) {
+      if (!message.trim()) newErrors.message = 'Message Template is required';
+    }
+
+    setErrors(newErrors);
+    
+    if (Object.keys(newErrors).length > 0) {
+      setGlobalErrorMsg('Please fill out the highlighted fields.');
+      return false;
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (validateStep(step)) {
+      setStep(s => s + 1);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!validateStep(step)) return;
+
+    setIsSubmitting(true);
+    setGlobalErrorMsg('');
+
+    try {
+      const payload = {
+        name,
+        messageTemplate: message,
+        language: lang,
+        targetPincodes: pincodes.join(','),
+        waTemplateName: 'admission_drive' // Default dummy template name
+      };
+
+      const token = localStorage.getItem('token');
+      const schoolId = api.getSchoolId();
+      await axios.post(`/api/v1/campaigns?schoolId=${schoolId}`, payload, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setIsSubmitted(true);
+    } catch (err) {
+      console.error('Failed to launch campaign', err);
+      setGlobalErrorMsg('Failed to launch campaign. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const charCount = message.length;
   const msgCount  = Math.ceil(charCount / 160) || 1;
@@ -33,6 +99,19 @@ export default function CreateCampaign() {
     .replace('{{parent_name}}', 'Ramesh')
     .replace('{{school_name}}', 'Sri Vidya School')
     .replace('{{form_link}}', 'admitease.in/form/SV2025');
+
+  if (isSubmitted) {
+    return (
+      <div className="campaign-page fade-in" style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <div className="card campaign-step-card" style={{textAlign: 'center', padding: '40px', width: '100%', maxWidth: '500px'}}>
+           <CheckCircle size={64} color="#4caf50" style={{marginBottom: '20px', margin: '0 auto'}} />
+           <h2 style={{marginTop: '20px'}}>Campaign Launched Successfully!</h2>
+           <p style={{color: '#666', marginTop: '10px'}}>Your WhatsApp messages have been queued for sending.</p>
+           <button className="btn btn-primary" style={{marginTop: '20px'}} onClick={() => window.location.reload()}>Create Another Campaign</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="campaign-page fade-in">
@@ -59,14 +138,29 @@ export default function CreateCampaign() {
             ))}
           </div>
 
+          {/* Error Message */}
+          {globalErrorMsg && (
+            <div style={{ color: '#ef4444', fontSize: '14px', margin: '10px 0', textAlign: 'center', fontWeight: '500' }}>
+              {globalErrorMsg}
+            </div>
+          )}
+
           {/* Step 1 */}
           {step === 0 && (
             <div className="card campaign-step-card fade-in">
               <h2 className="step-title">Campaign Details</h2>
               <div className="step-fields">
                 <div className="form-group">
-                  <label className="form-label" htmlFor="campaign-name">Campaign Name</label>
-                  <input id="campaign-name" className="form-input" placeholder="e.g. April 2025 Admission Drive" value={name} onChange={e => setName(e.target.value)} />
+                  <label className="form-label" htmlFor="campaign-name">Campaign Name *</label>
+                  <input 
+                    id="campaign-name" 
+                    className={`form-input ${errors.name ? 'error' : ''}`} 
+                    style={errors.name ? {borderColor: '#ef4444', backgroundColor: '#fef2f2'} : {}}
+                    placeholder="e.g. April 2025 Admission Drive" 
+                    value={name} 
+                    onChange={e => { setErrors(prev => ({ ...prev, name: '' })); setName(e.target.value); }} 
+                  />
+                  {errors.name && <span style={{color: '#ef4444', fontSize: '11px', marginTop: '4px'}}>{errors.name}</span>}
                 </div>
                 <div className="form-group">
                   <label className="form-label">Language</label>
@@ -102,16 +196,18 @@ export default function CreateCampaign() {
               <div className="step-fields">
                 <div className="form-group">
                   <div className="msg-label-row">
-                    <label className="form-label" htmlFor="campaign-message">Message Template</label>
+                    <label className="form-label" htmlFor="campaign-message">Message Template *</label>
                     <span className="char-counter">{charCount} chars · {msgCount} SMS</span>
                   </div>
                   <textarea
                     id="campaign-message"
-                    className="form-input campaign-textarea"
+                    className={`form-input campaign-textarea ${errors.message ? 'error' : ''}`}
+                    style={errors.message ? {borderColor: '#ef4444', backgroundColor: '#fef2f2'} : {}}
                     value={message}
-                    onChange={e => setMessage(e.target.value)}
+                    onChange={e => { setErrors(prev => ({ ...prev, message: '' })); setMessage(e.target.value); }}
                     rows={7}
                   />
+                  {errors.message && <span style={{color: '#ef4444', fontSize: '11px', marginTop: '4px'}}>{errors.message}</span>}
                 </div>
                 <div className="form-group">
                   <label className="form-label">Insert Variable</label>
@@ -181,18 +277,24 @@ export default function CreateCampaign() {
             <div className="campaign-progress">Step {step + 1} of {steps.length}</div>
             <div className="campaign-nav-btns">
               {step > 0 && (
-                <button className="btn btn-ghost" onClick={() => setStep(s => s - 1)} type="button" id="prev-step-btn">
+                <button className="btn btn-ghost" onClick={() => { setErrors({}); setGlobalErrorMsg(''); setStep(s => s - 1); }} type="button" id="prev-step-btn">
                   <ChevronLeft size={16} /> Back
                 </button>
               )}
               <button className="btn btn-outline" type="button" id="save-draft-btn">Save as Draft</button>
               {step < steps.length - 1 ? (
-                <button className="btn btn-primary" onClick={() => setStep(s => s + 1)} type="button" id="next-step-btn">
+                <button className="btn btn-primary" onClick={handleNext} type="button" id="next-step-btn">
                   Next <ChevronRight size={16} />
                 </button>
               ) : (
-                <button className="btn btn-primary" type="button" id="launch-campaign-btn">
-                  🚀 Launch Campaign
+                <button 
+                  className="btn btn-primary" 
+                  onClick={handleSubmit}
+                  disabled={isSubmitting}
+                  type="button" 
+                  id="launch-campaign-btn"
+                >
+                  {isSubmitting ? 'Launching...' : '🚀 Launch Campaign'}
                 </button>
               )}
             </div>

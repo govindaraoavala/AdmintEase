@@ -6,7 +6,7 @@
 /* ---- Brand Panel ---- */
 .login-brand {
   flex: 1;
-  max-width: 480px;
+  max-width: 52%;
   background: linear-gradient(160deg, #1D9E75 0%, #167a5c 60%, #0f5a43 100%);
   padding: 48px 44px;
   display: flex;

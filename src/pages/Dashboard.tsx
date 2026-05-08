@@ -1,12 +1,19 @@
-import { useState, useEffect } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell
+  PieChart, Pie, Cell,
 } from 'recharts';
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: Array<{ name: string; value: number; color: string }>;
+  label?: string;
+}
 import { Users, TrendingUp, CalendarCheck, GraduationCap, Eye, Phone, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { api } from '../services/api';
+import { useDashboard } from '../hooks/useDashboard';
+import { useCreateLead } from '../hooks/useCreateLead';
+import { formatError } from '../utils/errorFormatter';
 import './Dashboard.css';
 
+// ── Fallback mock data (shown when API is unavailable) ──────────────────────
 const weeklyData = [
   { day: 'Mon', leads: 42, admissions: 8 },
   { day: 'Tue', leads: 58, admissions: 12 },
@@ -18,27 +25,27 @@ const weeklyData = [
 ];
 
 const donutData = [
-  { name: 'New',        value: 320, color: '#9CA3AF' },
+  { name: 'New',       value: 320, color: '#9CA3AF' },
   { name: 'Engaged',   value: 245, color: '#3b82f6' },
   { name: 'Interested',value: 342, color: '#f97316' },
   { name: 'Cold',      value: 148, color: '#ef4444' },
   { name: 'Admitted',  value: 190, color: '#1D9E75' },
 ];
 
-const recentLeads = [
-  { id: 1, parent: 'Ramesh Kumar',    phone: '+91 98765 43210', area: 'Koramangala', age: 5,  status: 'INTERESTED', assigned: 'Priya T.' },
-  { id: 2, parent: 'Sunitha Gowda',  phone: '+91 87654 32109', area: 'Whitefield',  age: 7,  status: 'ENGAGED',    assigned: 'Anand M.' },
-  { id: 3, parent: 'Vikram Reddy',   phone: '+91 76543 21098', area: 'HSR Layout',  age: 4,  status: 'NEW',        assigned: 'Kavya S.' },
-  { id: 4, parent: 'Meena Nair',     phone: '+91 65432 10987', area: 'Indiranagar', age: 9,  status: 'ADMITTED',   assigned: 'Priya T.' },
-  { id: 5, parent: 'Ajay Sharma',    phone: '+91 54321 09876', area: 'Marathahalli',age: 6,  status: 'FORM SENT',  assigned: 'Ravi K.' },
-  { id: 6, parent: 'Divya Krishnan', phone: '+91 43210 98765', area: 'JP Nagar',    age: 11, status: 'APPOINTED',  assigned: 'Anand M.' },
+const mockRecentLeads = [
+  { id: 1, parent: 'Ramesh Kumar',   phone: '+91 98765 43210', area: 'Koramangala', age: 5,  status: 'INTERESTED', assigned: 'Priya T.'  },
+  { id: 2, parent: 'Sunitha Gowda',  phone: '+91 87654 32109', area: 'Whitefield',  age: 7,  status: 'ENGAGED',    assigned: 'Anand M.'  },
+  { id: 3, parent: 'Vikram Reddy',   phone: '+91 76543 21098', area: 'HSR Layout',  age: 4,  status: 'NEW',        assigned: 'Kavya S.'  },
+  { id: 4, parent: 'Meena Nair',     phone: '+91 65432 10987', area: 'Indiranagar', age: 9,  status: 'ADMITTED',   assigned: 'Priya T.'  },
+  { id: 5, parent: 'Ajay Sharma',    phone: '+91 54321 09876', area: 'Marathahalli',age: 6,  status: 'FORM SENT',  assigned: 'Ravi K.'   },
+  { id: 6, parent: 'Divya Krishnan', phone: '+91 43210 98765', area: 'JP Nagar',    age: 11, status: 'APPOINTED',  assigned: 'Anand M.'  },
 ];
 
-const metrics = [
-  { label: 'Total Leads',           value: '1,245', change: '+12%', icon: Users,         color: 'blue',   bg: '#eff6ff', iconColor: '#3b82f6' },
-  { label: 'Interested',            value: '342',   change: '+8%',  icon: TrendingUp,    color: 'green',  bg: '#f0fdf4', iconColor: '#1D9E75' },
-  { label: 'Appointments Today',    value: '12',    change: '+3',   icon: CalendarCheck, color: 'orange', bg: '#fff7ed', iconColor: '#f97316' },
-  { label: 'Admissions Confirmed',  value: '89',    change: '+5%',  icon: GraduationCap, color: 'purple', bg: '#f5f3ff', iconColor: '#8b5cf6' },
+const mockMetrics = [
+  { label: 'Total Leads',          value: '1,245', change: '+12%', icon: Users,         bg: '#eff6ff', iconColor: '#3b82f6' },
+  { label: 'Interested',           value: '342',   change: '+8%',  icon: TrendingUp,    bg: '#f0fdf4', iconColor: '#1D9E75' },
+  { label: 'Appointments Today',   value: '12',    change: '+3',   icon: CalendarCheck, bg: '#fff7ed', iconColor: '#f97316' },
+  { label: 'Admissions Confirmed', value: '89',    change: '+5%',  icon: GraduationCap, bg: '#f5f3ff', iconColor: '#8b5cf6' },
 ];
 
 const statusClass: Record<string, string> = {
@@ -47,15 +54,13 @@ const statusClass: Record<string, string> = {
   'ADMITTED': 'badge-admitted', 'COLD': 'badge-cold',
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: ChartTooltipProps) => {
   if (active && payload?.length) {
     return (
       <div className="chart-tooltip">
         <p className="chart-tooltip-label">{label}</p>
-        {payload.map((p: any) => (
-          <p key={p.name} style={{ color: p.color }}>
-            {p.name}: <strong>{p.value}</strong>
-          </p>
+        {payload.map(p => (
+          <p key={p.name} style={{ color: p.color }}>{p.name}: <strong>{p.value}</strong></p>
         ))}
       </div>
     );
@@ -64,46 +69,31 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function Dashboard() {
-  const [dashboardData, setDashboardData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, isLoading, isError, error } = useDashboard();
+  const { mutate: createLead } = useCreateLead();
 
-  useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const schoolId = api.getSchoolId();
-        if (!schoolId) {
-          throw new Error('School ID not found in session');
-        }
-        const data = await api.request(`/schools/${schoolId}/dashboard`);
-        setDashboardData(data);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load dashboard data');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDashboard();
-  }, []);
+  // Build metric cards from API or fallback mock
+  const metrics = data
+    ? [
+        { label: 'Total Leads',          value: String(data.totalLeads),          change: '', icon: Users,         bg: '#eff6ff', iconColor: '#3b82f6' },
+        { label: 'Interested',           value: String(data.interestedLeads),     change: '', icon: TrendingUp,    bg: '#f0fdf4', iconColor: '#1D9E75' },
+        { label: 'Appointments Today',   value: String(data.appointmentsToday),   change: '', icon: CalendarCheck, bg: '#fff7ed', iconColor: '#f97316' },
+        { label: 'Admissions Confirmed', value: String(data.admissionsConfirmed), change: '', icon: GraduationCap, bg: '#f5f3ff', iconColor: '#8b5cf6' },
+      ]
+    : mockMetrics;
 
-  const currentMetrics = dashboardData ? [
-    { label: 'Total Leads',           value: dashboardData.totalLeads,           change: '+0%', icon: Users,         color: 'blue',   bg: '#eff6ff', iconColor: '#3b82f6' },
-    { label: 'Interested',            value: dashboardData.interestedLeads,      change: '+0%', icon: TrendingUp,    color: 'green',  bg: '#f0fdf4', iconColor: '#1D9E75' },
-    { label: 'Appointments Today',    value: dashboardData.appointmentsToday,    change: '+0',  icon: CalendarCheck, color: 'orange', bg: '#fff7ed', iconColor: '#f97316' },
-    { label: 'Admissions Confirmed',  value: dashboardData.admissionsConfirmed,  change: '+0%', icon: GraduationCap, color: 'purple', bg: '#f5f3ff', iconColor: '#8b5cf6' },
-  ] : metrics;
-
-  const currentLeads = dashboardData && dashboardData.recentLeads && dashboardData.recentLeads.length > 0 
-    ? dashboardData.recentLeads.map((l: any) => ({
+  // Build recent leads table rows from API or fallback mock
+  const recentLeads = data?.recentLeads?.length
+    ? data.recentLeads.map(l => ({
         id: l.id,
-        parent: l.parentName || 'Unknown',
-        phone: l.phone,
-        area: l.area || 'N/A',
-        age: l.childAge || '-',
-        status: l.statusLabel || l.status,
-        assigned: l.assignedToName || 'Unassigned'
+        parent:   l.parentName || 'Unknown',
+        phone:    l.phone,
+        area:     l.area || 'N/A',
+        age:      l.childAge || '-',
+        status:   l.statusLabel || l.status,
+        assigned: l.assignedToName || 'Unassigned',
       }))
-    : recentLeads;
+    : mockRecentLeads;
 
   return (
     <div className="dashboard-page fade-in">
@@ -114,25 +104,32 @@ export default function Dashboard() {
         </div>
         <div className="page-header-actions">
           <button className="btn btn-outline btn-sm" id="export-report-btn">Export Report</button>
-          <button className="btn btn-primary btn-sm" id="add-lead-btn">+ Add Lead</button>
+          <button className="btn btn-primary btn-sm" id="add-lead-btn" onClick={() => void createLead}>+ Add Lead</button>
         </div>
       </div>
 
-      {error && <div style={{ color: 'red', marginBottom: '1rem' }}>{error}</div>}
+      {isError && (
+        <div className="dashboard-error-banner">
+          <span>⚠ {formatError(error, 'Failed to load dashboard')}</span>
+          <span className="dashboard-error-note">Showing sample data</span>
+        </div>
+      )}
 
       {/* Metric Cards */}
       <div className="metrics-grid">
-        {currentMetrics.map(({ label, value, change, icon: Icon, bg, iconColor }) => (
+        {metrics.map(({ label, value, change, icon: Icon, bg, iconColor }) => (
           <div key={label} className="metric-card card">
             <div className="metric-card-top">
               <div className="metric-icon" style={{ background: bg }}>
                 <Icon size={20} style={{ color: iconColor }} />
               </div>
-              <span className="metric-change positive">
-                <ArrowUpRight size={13} /> {change}
-              </span>
+              {change && (
+                <span className="metric-change positive">
+                  <ArrowUpRight size={13} /> {change}
+                </span>
+              )}
             </div>
-            <div className="metric-value">{loading ? '...' : value}</div>
+            <div className="metric-value">{isLoading ? '...' : value}</div>
             <div className="metric-label">{label}</div>
           </div>
         ))}
@@ -140,7 +137,6 @@ export default function Dashboard() {
 
       {/* Charts Row */}
       <div className="charts-grid">
-        {/* Bar Chart */}
         <div className="card chart-card">
           <div className="chart-card-header">
             <h2 className="chart-title">Weekly Leads vs Admissions</h2>
@@ -162,7 +158,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Donut Chart */}
         <div className="card chart-card">
           <div className="chart-card-header">
             <h2 className="chart-title">Lead Status Breakdown</h2>
@@ -170,20 +165,10 @@ export default function Dashboard() {
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
-              <Pie
-                data={donutData}
-                cx="50%"
-                cy="50%"
-                innerRadius={65}
-                outerRadius={100}
-                paddingAngle={3}
-                dataKey="value"
-              >
-                {donutData.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
-                ))}
+              <Pie data={donutData} cx="50%" cy="50%" innerRadius={65} outerRadius={100} paddingAngle={3} dataKey="value">
+                {donutData.map(entry => <Cell key={entry.name} fill={entry.color} />)}
               </Pie>
-              <Tooltip formatter={(value: any) => [value, 'Leads']} />
+              <Tooltip formatter={(value) => [value ?? 0, 'Leads']} />
             </PieChart>
           </ResponsiveContainer>
           <div className="donut-legend">
@@ -208,17 +193,12 @@ export default function Dashboard() {
           <table className="leads-table">
             <thead>
               <tr>
-                <th>Parent Name</th>
-                <th>Phone</th>
-                <th>Area</th>
-                <th>Child Age</th>
-                <th>Status</th>
-                <th>Assigned To</th>
-                <th>Actions</th>
+                <th>Parent Name</th><th>Phone</th><th>Area</th>
+                <th>Child Age</th><th>Status</th><th>Assigned To</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {currentLeads.map((lead: any) => (
+              {recentLeads.map(lead => (
                 <tr key={lead.id}>
                   <td>
                     <div className="lead-name-cell">
@@ -233,9 +213,9 @@ export default function Dashboard() {
                   <td className="text-secondary">{lead.assigned}</td>
                   <td>
                     <div className="action-btns">
-                      <button className="action-btn" title="View" id={`view-lead-${lead.id}`}><Eye size={15} /></button>
-                      <button className="action-btn" title="Call" id={`call-lead-${lead.id}`}><Phone size={15} /></button>
-                      <button className="action-btn green" title="WhatsApp" id={`wa-lead-${lead.id}`}><MessageCircle size={15} /></button>
+                      <button className="action-btn" title="View" aria-label={`View lead ${lead.parent}`} id={`view-lead-${lead.id}`}><Eye size={15} /></button>
+                      <button className="action-btn" title="Call" aria-label={`Call ${lead.parent}`} id={`call-lead-${lead.id}`}><Phone size={15} /></button>
+                      <button className="action-btn green" title="WhatsApp" aria-label={`WhatsApp ${lead.parent}`} id={`wa-lead-${lead.id}`}><MessageCircle size={15} /></button>
                     </div>
                   </td>
                 </tr>
